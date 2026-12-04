@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>HAVIT 공부법 #03 · 백지테스트</title>
+<style>
+/* HAVIT CLUB · 공부법/멘탈/자기관리 A4 한장 시리즈 공용 스타일 (정본)
+   - 흰 바탕 · 저잉크(색은 글자/외곽선/얇은 선에만)
+   - 색 코딩: 공부법=레드 / 멘탈=인디고 / 자기관리=그린
+   - 출력: A4 세로 1장. 브라우저에서 Ctrl+P → A4 → '배경 그래픽' 켜기
+   ※ 각 HTML에는 이 CSS가 인라인으로 박혀 단일 파일로 동작함. 이 파일은 편집용 소스. */
+
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+
+:root{
+  --ink:#16181d;
+  --sub:#666c75;
+  --faint:#9aa0a8;
+  --line:#e4e6ea;
+  --soft:#f6f7f9;
+  --accent:#ff4438;
+}
+body.study   { --accent:#ff4438; }
+body.mental  { --accent:#5b4ef0; }
+body.selfcare{ --accent:#0f9d72; }
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+html,body{background:#eceef1;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:var(--ink);}
+
+.page{
+  width:210mm;height:297mm;margin:18px auto;background:#fff;
+  padding:21mm 21mm 17mm;display:flex;flex-direction:column;
+  box-shadow:0 8px 40px rgba(0,0,0,.12);position:relative;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:11px;}
+.brand{font-size:14px;font-weight:900;letter-spacing:-.01em;}
+.brand .no{color:var(--accent);}
+.kicker{font-size:11.5px;font-weight:700;color:var(--faint);letter-spacing:.04em;}
+
+.eyebrow{margin-top:26px;font-size:17px;font-weight:800;color:var(--sub);letter-spacing:.01em;}
+h1{margin-top:8px;font-size:54px;line-height:1.06;font-weight:900;letter-spacing:-0.035em;}
+h1.sm{font-size:46px;}
+h1 .hl{color:var(--accent);}
+.wit{margin-top:15px;font-size:20px;font-weight:700;color:var(--sub);line-height:1.45;}
+.wit em{font-style:normal;color:var(--ink);}
+
+.lead{margin-top:22px;font-size:21px;line-height:1.55;font-weight:600;max-width:154mm;}
+.lead u{text-decoration:none;color:var(--accent);font-weight:800;border-bottom:2.5px solid var(--accent);}
+
+.body{margin-top:auto;padding-top:24px;}
+.label{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--sub);}
+
+.rows{margin-top:15px;display:flex;flex-direction:column;gap:12px;}
+.row{display:flex;gap:14px;align-items:flex-start;}
+.num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;}
+.row p{font-size:17px;line-height:1.45;font-weight:600;}
+.row p span{color:var(--sub);font-weight:500;}
+
+.steps{margin-top:15px;display:flex;flex-direction:column;gap:11px;}
+.step{display:flex;gap:14px;align-items:flex-start;}
+.step .tag{flex:0 0 auto;min-width:62px;height:26px;padding:0 10px;border-radius:7px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.step p{font-size:16.5px;line-height:1.42;font-weight:600;}
+.step p span{color:var(--sub);font-weight:500;}
+
+.note{margin-top:18px;padding-left:15px;border-left:3px solid var(--accent);font-size:14px;line-height:1.55;color:var(--sub);}
+.note b{color:var(--ink);font-weight:800;}
+
+.todo{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;}
+.chip{padding:9px 14px;border-radius:999px;border:2px solid var(--accent);color:var(--accent);font-size:14px;font-weight:800;}
+
+.compare{margin-top:18px;display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;}
+.card{border:2px solid var(--line);border-radius:14px;padding:16px 16px 18px;}
+.card.bad .h{color:var(--faint);}
+.card.good{border-color:var(--accent);}
+.card.good .h{color:var(--accent);}
+.card .h{font-size:13px;font-weight:800;letter-spacing:.06em;margin-bottom:10px;}
+.card ul{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.card li{font-size:14.5px;line-height:1.4;font-weight:600;color:var(--ink);padding-left:16px;position:relative;}
+.card li::before{content:"–";position:absolute;left:0;color:var(--faint);}
+.card.good li::before{content:"✓";color:var(--accent);font-weight:800;}
+.arrow{display:flex;align-items:center;font-size:30px;font-weight:900;color:var(--accent);}
+
+.punch{margin-top:22px;padding-top:18px;border-top:2px solid var(--ink);
+  font-size:25px;font-weight:900;letter-spacing:-0.025em;line-height:1.32;}
+.punch .hl{color:var(--accent);}
+
+.foot{margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--faint);font-weight:600;}
+
+@page{size:A4;margin:0;}
+@media print{html,body{background:#fff;}.page{margin:0;box-shadow:none;}}
+
+</style>
+</head>
+<body class="study">
+  <div class="page">
+    <div class="top">
+      <div class="brand">HAVIT CLUB 공부법 <span class="no">#03</span></div>
+      <div class="kicker">내신의 본질</div>
+    </div>
+
+    <div class="eyebrow">내신은 '성실성' 시험이다</div>
+    <h1>안 보고 백지에<br><span class="hl">써봐라.</span></h1>
+    <div class="wit">눈으로 100번 읽어도 안 외워진다.<br><em>손이 기억하는 게 진짜 실력이다.</em></div>
+
+    <p class="lead">단권화한 내용을 <u>덮고, 백지에 통째로</u> 재현하라.<br>적히면 아는 것, <u>안 적히면 시험에서 틀릴 것.</u></p>
+
+    <div class="body">
+      <div class="label">HOW — 백지테스트 3단계</div>
+      <div class="steps">
+        <div class="step"><div class="tag">덮기</div><p>교과서·노트 다 덮는다. <span>타이틀·소제목만 적고 시작. (국어는 지문에 밑줄만)</span></p></div>
+        <div class="step"><div class="tag">쏟기</div><p>외운 걸 백지에 통째로 적는다. <span>막히는 칸 = 네 약점 좌표다.</span></p></div>
+        <div class="step"><div class="tag">메우기</div><p>안 적힌 것만 다시 보고, <span>다음 날 또 백지로 확인한다.</span></p></div>
+      </div>
+      <div class="note"><b>힘들고 귀찮은 거 안다.</b> 근데 이걸 안 하는 건, 등급을 안 올리겠다는 뜻이다. 눈으로 읽기만 하는 건 공부가 아니라 '공부한 척'이다.</div>
+
+      <div class="punch">읽으면 까먹고, 쓰면 <span class="hl">남는다.</span></div>
+      <div class="foot"><span>HAVIT CLUB</span><span>"안다"와 "쓸 수 있다"는 전혀 다른 말이다.</span></div>
+    </div>
+  </div>
+</body>
+</html>
