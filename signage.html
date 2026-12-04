@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>HAVIT CLUB · 학생 공지 모니터</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&display=swap">
+<script>
+/* ╔════════════════════════════════════════════════════════════╗
+   ║  편집 영역 — 슬라이드 순서·노출 시간(초)·공부법 파일 목록      ║
+   ║  공지 내용은 data/notices.txt 에서 편집                        ║
+   ╚════════════════════════════════════════════════════════════╝ */
+const CFG = {
+  kiosk:   "https://havitclub.github.io/havitclub-kiosk/data/kiosk.json",
+  notices: "data/notices.txt",
+  rhythm:  "rhythm.html",
+  refreshMin: 5,                      // 데이터 재조회 주기(분)
+  order: ["top10","room","weekly","annual","notices","tips"],
+  dur:   { top10:30, room:10, weekly:20, annual:20, notice:15, tip:20 },
+  noticesPerLoop: 3,                  // 한 바퀴에 보여줄 공지 수(최신순 회전)
+  tips: [                             // 공부법 A4 파일 — tips/ 폴더에 복사. 비우면 슬라이드 생략
+    "tips/공부법_03_백지테스트.html",
+    "tips/공부법_05_역산계획법.html",
+    "tips/공부법_13_시험직전D5.html",
+    "tips/멘탈_01_슬럼프_도파민.html",
+    "tips/자기관리_01_졸음_아침루틴.html"
+  ],
+  brand: { en:"HAVIT CLUB", ko:"습관이 입시를 이긴다", sender:"몰입코칭해빗클럽" }
+};
+</script>
+<style>
+:root{--ink:#15161a;--muted:#6b6e78;--line:#15161a;--soft:#f1f1ee;--cream:#fff1b8;--cream-ink:#5a4a00;
+  --study:#1f2f8a;--path:#f0671c;--neon:#e4ff3a;--paper:#fff;
+  --ko:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;--en:"Archivo","Pretendard",sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);overflow:hidden;cursor:none}
+body{font-family:var(--ko);color:var(--ink);word-break:keep-all}
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:0 0;background:var(--paper);display:flex;flex-direction:column}
+
+/* header */
+.hd{height:150px;padding:0 56px;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:4px solid var(--line);padding-bottom:22px;margin:0 56px;padding-left:0;padding-right:0}
+.brand{font-family:var(--en);font-weight:900;font-size:52px;letter-spacing:-.02em;line-height:1}
+.brand small{display:block;font-family:var(--ko);font-weight:700;font-size:17px;letter-spacing:.22em;color:var(--muted);margin-bottom:12px}
+.clock{text-align:right;font-family:var(--en);font-weight:900;font-size:64px;line-height:1;font-variant-numeric:tabular-nums}
+.clock small{display:block;font-family:var(--ko);font-weight:700;font-size:20px;color:var(--muted);letter-spacing:.06em;margin-bottom:12px}
+
+/* slides */
+#slides{flex:1;position:relative;overflow:hidden}
+.sl{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;pointer-events:none;padding:44px 56px 0;display:flex;flex-direction:column}
+.sl.on{opacity:1}
+.sl.frame{padding:0}
+.sl iframe{border:0;width:1080px;height:100%;display:block;background:#fff}
+.eyebrow{font-family:var(--en);font-weight:700;font-size:20px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+.h1{font-weight:900;font-size:76px;letter-spacing:-.045em;line-height:1.05;margin-top:10px}
+.h1 em{font-style:normal;color:var(--path)}
+.sub{font-size:26px;font-weight:600;color:var(--muted);margin-top:14px}
+
+/* top10 */
+.rows{margin-top:36px;border-top:4px solid var(--line);display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:110px 1fr auto;align-items:center;height:128px;border-bottom:2px solid var(--line);padding:0 12px 0 0}
+.row .rk{font-family:var(--en);font-weight:900;font-size:56px;letter-spacing:-.04em;color:var(--muted)}
+.row .nm{font-weight:900;font-size:60px;letter-spacing:-.02em}
+.row .nm small{font-size:24px;font-weight:600;color:var(--muted);margin-left:18px;letter-spacing:0}
+.row .mn{font-family:var(--en);font-weight:900;font-size:54px;font-variant-numeric:tabular-nums;text-align:right;letter-spacing:-.02em}
+.row .mn small.u{display:inline;font-size:.5em;font-weight:700;color:inherit}
+.row .mn small{font-family:var(--ko);font-size:22px;font-weight:600;color:var(--muted);display:block;text-align:right;letter-spacing:0}
+.row.first{background:var(--ink);color:var(--neon);margin:0 -56px;padding:0 68px 0 56px;height:150px;border-bottom:0}
+.row.first .rk,.row.first .nm,.row.first .mn{color:var(--neon);font-size:66px}
+.row.first .nm small,.row.first .mn small{color:#c9d2a0}
+.row.first .mn small.u{color:inherit}
+.foot{margin-top:auto;padding:0 0 28px;font-size:20px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+
+/* room */
+.big{margin-top:70px;display:flex;flex-direction:column;gap:70px}
+.stat{border-left:12px solid var(--path);padding-left:40px}
+.stat .n{font-family:var(--en);font-weight:900;font-size:230px;line-height:.9;letter-spacing:-.05em}
+.stat .n small{font-family:var(--ko);font-size:64px;font-weight:900;letter-spacing:-.03em;margin-left:14px}
+.stat .l{font-size:34px;font-weight:700;color:var(--muted);margin-top:22px}
+.stat.s2{border-color:var(--study)} .stat.s3{border-color:#e5c84a}
+
+/* notice (kakao) */
+.kk{margin-top:30px;display:flex;flex-direction:column;flex:1}
+.who{display:flex;align-items:center;gap:20px}
+.av{width:84px;height:84px;border-radius:30px;background:var(--path);color:#fff;font-family:var(--en);font-weight:900;font-size:44px;display:flex;align-items:center;justify-content:center}
+.who b{font-size:30px;font-weight:800;display:block}
+.who span{font-size:22px;color:var(--muted);font-weight:600}
+.bub{position:relative;margin-top:26px;background:var(--soft);border-radius:40px;padding:56px 56px 60px;border:3px solid var(--ink)}
+.bub:before{content:"";position:absolute;left:44px;top:-26px;width:44px;height:44px;background:var(--soft);border-left:3px solid var(--ink);border-top:3px solid var(--ink);transform:rotate(45deg);border-radius:6px 0 0 0}
+.bub h2{font-size:62px;font-weight:900;letter-spacing:-.04em;line-height:1.12}
+.bub p{margin-top:30px;font-size:40px;line-height:1.5;font-weight:500;white-space:pre-line}
+.sl.quote .bub{background:var(--cream);border-color:transparent}
+.sl.quote .bub:before{background:var(--cream);border-color:transparent}
+.sl.quote .bub h2{font-size:28px;color:var(--path);letter-spacing:.02em;font-weight:800}
+.sl.quote .bub p{font-size:50px;font-weight:700;line-height:1.45;color:var(--cream-ink);margin-top:22px}
+.kk .tag{margin-top:auto;padding-bottom:28px;font-size:22px;font-weight:700;color:var(--muted)}
+
+/* progress */
+.pg{height:14px;background:var(--soft);position:relative;margin:0 56px 36px}
+.pg i{position:absolute;left:0;top:0;bottom:0;background:var(--path);width:0}
+.pg.run i{transition:width linear}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="hd">
+    <div class="brand"><small id="bko"></small><span id="ben"></span></div>
+    <div class="clock"><small id="date"></small><span id="time">00:00</span></div>
+  </div>
+  <div id="slides"></div>
+  <div class="pg" id="pg"><i></i></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const _only=new URLSearchParams(location.search).get("only");if(_only)CFG.order=_only.split(",");const _k=new URLSearchParams(location.search).get("kiosk");if(_k)CFG.kiosk=_k;
+$("#bko").textContent=CFG.brand.ko; $("#ben").textContent=CFG.brand.en;
+const DAYS="일월화수목금토";
+function tick(){const d=new Date();$("#time").textContent=`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  $("#date").textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`;}
+tick();setInterval(tick,10000);
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);const st=$("#stage").style;st.transform=`scale(${s})`;
+  st.marginLeft=`${-540*s}px`;st.marginTop=`${-960*s}px`;}
+addEventListener("resize",fit);fit();
+
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hm=m=>{m=Math.round(m||0);const h=Math.floor(m/60);return h?`${h}<small class="u">h</small> ${String(m%60).padStart(2,"0")}<small class="u">m</small>`:`${m}<small class="u">m</small>`};
+const today=()=>new Date().toISOString().slice(0,10);
+const kst=t=>{if(!t)return"";const d=new Date(t);return`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+const monthKo=()=>`${new Date().getMonth()+1}월`;
+
+let DATA={lb:null,notices:[]}, loopN=0;
+function parseNotices(txt){const out=[];
+  for(const blk of txt.replace(/\r/g,"").split(/\n---+\n/)){const lines=blk.split("\n");const n={title:"",body:[],kind:"notice"};
+    for(const raw of lines){const l=raw.trim();if(l.startsWith("//"))continue;
+      if(l.startsWith("# ")&&!n.title){n.title=l.slice(2).trim();continue;}
+            if(!n.title)continue;
+      if(/^until\s*:/i.test(l)){n.until=l.split(":")[1].trim();continue;}
+      if(/^quote$/i.test(l)){n.kind="quote";continue;}
+      n.body.push(raw);}
+    if(n.title){n.body=n.body.join("\n").trim();if(!n.until||n.until>=today())out.push(n);}}
+  return out;}
+async function load(){
+  try{const r=await fetch(CFG.kiosk+"?t="+Date.now(),{cache:"no-store"});const j=await r.json();DATA.lb=j.leaderboard||j;}catch(e){}
+  try{const r=await fetch(CFG.notices+"?t="+Date.now(),{cache:"no-store"});DATA.notices=parseNotices(await r.text());}catch(e){}
+}
+
+/* slide builders — 각 함수는 DOM 요소 하나와 노출 초를 반환 */
+const B={
+  top10(){const lb=DATA.lb;if(!lb||!lb.top||!lb.top.length)return null;
+    const top=lb.top.slice(0,10);
+    const rows=top.map((t,i)=>`<div class="row${i?"":" first"}"><div class="rk">${i+1}</div>
+      <div class="nm">${esc(t.i)}${t.days?`<small>${t.days}일 출석</small>`:""}</div>
+      <div class="mn">${hm(t.month)}${t.today?`<small>오늘 +${Math.round(t.today)}분</small>`:""}</div></div>`).join("");
+    return el(`<div class="eyebrow">Leaderboard · ${esc(lb.monthStart?lb.monthStart.slice(0,7).replace("-",".") :"")}</div>
+      <div class="h1">${monthKo()} 순공 <em>TOP 10</em></div><div class="sub">실제로 공부한 시간만 센다 · 외출 제외</div>
+      <div class="rows">${rows}</div><div class="foot"><span>이 방 누적 ${hm(lb.roomTodayMin)} 오늘</span><span>집계 ${kst(lb.generatedAt)}</span></div>`,"top10");},
+  room(){const lb=DATA.lb;if(!lb)return null;
+    const present=(lb.present||[]).length;
+    return el(`<div class="eyebrow">Right now</div><div class="h1">지금 <em>이 방</em></div>
+      <div class="big">
+        <div class="stat"><div class="n">${present}<small>명</small></div><div class="l">지금 공부 중</div></div>
+        <div class="stat s2"><div class="n">${hm(lb.roomTodayMin)}</div><div class="l">오늘 이 방 누적 순공시간</div></div>
+        <div class="stat s3"><div class="n">${lb.attendedToday||0}<small>명</small></div><div class="l">오늘 등원</div></div>
+      </div>`,"room");},
+  weekly(){return frame(CFG.rhythm+"?sheet=weekly","weekly");},
+  annual(){return frame(CFG.rhythm+"?sheet=annual","annual");},
+  notices(){const n=DATA.notices;if(!n.length)return [];
+    const k=CFG.noticesPerLoop,start=(loopN*k)%n.length;
+    return Array.from({length:Math.min(k,n.length)},(_,i)=>n[(start+i)%n.length]).map(x=>{
+      const d=x.until?`~${x.until.slice(5).replace("-",".")}`:"";
+      return el(`<div class="kk"><div class="who"><div class="av">H</div><div><b>${esc(CFG.brand.sender)}</b><span>${esc(d)}</span></div></div>
+        <div class="bub"><h2>${esc(x.title)}</h2><p>${esc(x.body)}</p></div><div class="tag">학생 단체 카톡방에도 올라간 공지입니다</div></div>`,"notice",x.kind==="quote"?"quote":"");});},
+  tips(){if(!CFG.tips.length)return null;const src=CFG.tips[loopN%CFG.tips.length];return frame(src,"tip",true);}
+};
+function el(html,kind,cls=""){const d=document.createElement("div");d.className="sl "+cls;d.innerHTML=html;d.dataset.dur=CFG.dur[kind];return d;}
+function frame(src,kind,zoomA4){const d=document.createElement("div");d.className="sl frame";
+  const f=document.createElement("iframe");f.src=src;f.scrolling="no";
+  if(zoomA4){f.style.width="794px";f.style.height="1160px";f.style.transform="scale(1.36)";f.style.transformOrigin="0 0";d.style.background="#eceef1";}
+  d.appendChild(f);d.dataset.dur=CFG.dur[kind];return d;}
+
+/* run loop */
+const host=$("#slides"),pg=$("#pg"),bar=pg.querySelector("i");
+let cur=null,lastLoad=0;
+async function loop(){
+  if(Date.now()-lastLoad>CFG.refreshMin*60000){await load();lastLoad=Date.now();}
+  const list=[];for(const k of CFG.order){const r=B[k]();if(!r)continue;Array.isArray(r)?list.push(...r):list.push(r);}
+  if(!list.length){await new Promise(r=>setTimeout(r,5000));return loop();}
+  for(const s of list){await show(s);}
+  loopN++;loop();
+}
+function show(s){return new Promise(res=>{
+  host.appendChild(s);requestAnimationFrame(()=>requestAnimationFrame(()=>{s.classList.add("on");const prev=cur;if(prev){prev.classList.remove("on");setTimeout(()=>prev.remove(),800);}cur=s;
+    const ms=(+s.dataset.dur||10)*1000;pg.classList.remove("run");bar.style.width="0";bar.style.transition="none";
+    requestAnimationFrame(()=>{bar.style.transition=`width ${ms}ms linear`;bar.style.width="100%";});
+    setTimeout(res,ms);}));});}
+loop();
+</script>
+</body>
+</html>
