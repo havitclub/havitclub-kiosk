@@ -1,0 +1,294 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>해빗클럽 리듬 포스터</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Archivo:wght@500;700;900&display=swap">
+
+<script>
+/* ╔══════════════════════════════════════════════════════════════════════╗
+   ║  편집 영역 — 텍스트·시간표·연간 일정은 여기만 고치면 됩니다.            ║
+   ║  따옴표 안의 글자만 바꾸고, 쉼표·대괄호는 그대로 두세요.                ║
+   ║  고친 뒤 파일을 저장하고 브라우저에서 새로고침 → Ctrl+P (A4 세로).      ║
+   ╚══════════════════════════════════════════════════════════════════════╝ */
+
+/* 제목은 한 줄. 마지막 단어가 자동으로 주황색이 됩니다. */
+const TEXT = {
+  brand:  { en:"HAVIT CLUB", ko:"습관이 입시를 이긴다" },
+  weekly: { tag:"Havit Club · Weekly", title:"일주일 이렇게 굴러간당",
+            hook:"내신 전과목 + 사고력 + 입시설계 / 개별 시간표 1순위 / 부족부분 집중코칭" },
+  annual: { tag:"Havit Club · Annual", title:"일년 이렇게 굴러간당",
+            hook:"시험 땐 내신, 아닐 땐 실력과 생기부. 고3 원서까지 같이 간다." },
+  daily:  { tag:"Havit Club · Daily", title:"매일 이렇게 굴러간당",
+            hook:"1:1로 시작하고 1:1로 끝난다. 찐!!! 공부한 것만 인정" },
+};
+
+/* 위클리 범례 (3칸) */
+const TRACKS = [
+  ["study","학습 트랙","학습설계 · 점검 · 과목클리닉"],
+  ["path","진학 트랙","사고력/논증/독서/수행평가 · 입시설계"],
+  ["self","자기주도학습","순공시간 · 디지털디톤스 · 코치순찰"],
+];
+
+/* 위클리 시간표 — 코드: study(학습) / path(진학) / check / early / school / ""(자기주도) */
+const L = {
+  math:["study","수학 클리닉"], kor:["study","국어 클리닉"], sci:["study","과학 클리닉"], soc:["study","암기 클리닉"],
+  read:["study","지문분석","국/영"], weekly:["study","주간점검"],
+  logic:["path","사고력/논증","독서 탐구PJT"], consult:["path","입시 설계"],
+  check:["check","DAILY CHECK"], early:["self","EarlyBird","자기주도학습"], "":["self",""], school:["school","학교 가는 시간"],
+};
+const ROWS = [
+ ["07:00","~10:00",["school","school","school","school","school","early","early"]],
+ ["10:00","",["school","school","school","school","school","weekly","weekly"]],
+ ["11:00","",["school","school","school","school","school","weekly","weekly"]],
+ ["12:00","",["school","school","school","school","school","sci","sci"]],
+ ["13:00","",["school","school","school","school","school","sci","sci"]],
+ ["14:00","",["","","","","","consult","kor"]],
+ ["15:00","",["","","","","","consult","kor"]],
+ ["16:00","",["check","check","check","check","check","consult","kor"]],
+ ["17:00","",["","","logic","","soc","math","check"]],
+ ["18:00","",["","","logic","","soc","math",""]],
+ ["19:00","",["math","read","math","read","weekly","logic",""]],
+ ["20:00","",["math","read","math","read","weekly","logic",""]],
+ ["21:00","",["check","check","check","check","check","check",""]],
+];
+const NIGHT = ["NIGHT STUDY","자기주도학습"];
+
+/* 애뉴얼 — 반월 24칸(0=1월초 … 23=12월말). [시작, 끝, 밴드(exam/free/camp), 제목, 한 줄] */
+const BLOCKS = [
+ [0,3,"camp","윈터","개념 · 복습 · 선행 · 생기부 설계"],
+ [4,5,"free","실력","개념 · 수능 기본기 · 생기부"],
+ [6,7,"exam","내신","학교집중 → 중간고사 → 오답회고"],
+ [8,9,"free","실력","개념 · 수능 기본기 · 독서·논증"],
+ [10,12,"exam","내신","학교집중 → 기말고사 → 오답회고"],
+ [13,14,"camp","썸머","개념 · 선행 · 생기부 첨삭"],
+ [15,16,"free","실력","개념 · 수능 기본기 · 생기부"],
+ [17,18,"exam","내신","학교집중 → 중간고사 → 오답회고"],
+ [19,20,"free","실력","수능 기본기 · 독서·논증"],
+ [21,23,"exam","내신","학교집중 → 기말고사 → 오답회고"],
+];
+/* 이벤트 — 칸번호: 텍스트. {A:…}=모의고사 칩, {P:…}=학부모 칩 */
+const EVENTS = {
+ 3:"{P:학부모 상담주간}",
+ 4:"개학 · 3월 학평 {A:모고 해부 1:1}",
+ 7:"1학기 중간고사",
+ 10:"6월 모평 {A:모고 해부 1:1}",
+ 12:"1학기 기말고사 · {P:학부모 상담주간}",
+ 13:"여름방학",
+ 15:"개학",
+ 16:"9월 모평 {A:모고 해부 1:1} · 수시 접수",
+ 18:"2학기 중간고사 · 10월 학평 {A:모고 해부 1:1}",
+ 19:"중3 학년말고사",
+ 20:"수능 · {P:중3 고입 상담}",
+ 21:"고3 기말 · 고입 원서",
+ 22:"고1·2·중등 기말 · {P:학부모 상담주간}",
+ 23:"겨울방학",
+};
+const BANDS = [["exam","내신","교과서·기출·서술형 → 오답분석"],["free","실력","개념 · 수능 기본기 · 생기부 · 논증"],["camp","시즌스쿨","개념·선행 · 생기부 첨삭"]];
+const LANES = [
+ ["중1·2","방학 탐구 아이템반 · 사고력/논증"],
+ ["중3","썸머스쿨부터 고입전환 → 10월 학년말고사 → 11월 자소서·면접 → 고1 선행 (생기부활동)"],
+ ["고1·2","7월 선택과목 코칭 · 생기부 첨삭 · 고2 정시 병행"],
+ ["고3","6월 모평 → 수시 6장 (교과 학종 논술) → 수능 → 정시 원서까지 완주"],
+];
+
+/* 데일리 4스텝 — [영문, 제목, 본문(HTML 가능), 강조 한 줄] */
+const STEPS = [
+ ["Start","스타트 코칭","체크인 → 오늘 끝낼 것 → 시시콜콜","오늘 끝낼 것, 한 줄"],
+ ["Focus","몰입 자기주도학습","폰보관 · 순공시간기록 · 코치순찰","막히면 바로 질문"],
+ ["Verify","클로징 코칭 · 검증","<b>수학</b> 풀이 <b>영어</b> 근거 <b>국어</b> 요약 <b>암기</b> 백지","어디서 막히나"],
+ ["Next","다음 액션 + 하원","다음 액션 한 줄 · 검증 통과 후 하원","학부모 카톡 공유"],
+];
+</script>
+
+<style>
+/* Layout: 3 white A4 portrait sheets. Print-first single light theme.
+   Color system = "한 엔진, 두 트랙": 학습(indigo) · 진학(orange) · 자기주도(cream) · DAILY CHECK/방학(ink). */
+:root{
+  --paper:#ffffff; --ink:#15161a; --muted:#6b6e78; --line:#15161a; --soft:#f1f1ee;
+  --self:#fff1b8; --self-ink:#5a4a00;
+  --study:#1f2f8a; --path:#f0671c; --camp:#15161a;
+  --f-ko:"Noto Sans KR",system-ui,-apple-system,sans-serif;
+  --f-en:"Archivo","Noto Sans KR",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#dcdcd8;color:var(--ink);font-family:var(--f-ko);padding-block:20px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{width:min(100%,210mm);min-height:calc(min(100%,210mm)*1.414);margin:0 auto 24px;background:var(--paper);
+  display:flex;flex-direction:column;padding:4.5% 4.5% 4%;box-shadow:0 2px 12px rgba(0,0,0,.16);container-type:inline-size;min-width:0}
+
+/* header */
+.head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:14px;border-bottom:3px solid var(--line);padding-bottom:1.6%;margin-bottom:2.2%}
+.brand{font-family:var(--f-en);font-weight:900;font-size:clamp(13px,3.4cqw,27px);letter-spacing:-.02em;line-height:1;text-align:right;white-space:nowrap;padding-bottom:.15em}
+.brand small{display:block;font-family:var(--f-ko);font-weight:700;font-size:.34em;letter-spacing:.2em;color:var(--muted);margin-bottom:.55em}
+.tag{font-family:var(--f-en);font-weight:700;font-size:clamp(8px,1.9cqw,13px);letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-bottom:.5em}
+.title{font-weight:900;font-size:clamp(22px,5.9cqw,48px);line-height:1.05;letter-spacing:-.045em;white-space:nowrap}
+.title em{font-style:normal;color:var(--path)}
+.hook{font-size:clamp(8.5px,2cqw,14px);font-weight:700;margin-top:.7em;line-height:1.5;text-wrap:pretty}
+
+/* tables */
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border:2px solid var(--line)}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+th:last-child,td:last-child{border-right:0}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--f-en);font-weight:900;font-size:clamp(8px,2.3cqw,16px);letter-spacing:.06em;padding:.6em 0;background:var(--ink);color:#fff;text-align:center}
+th.t{font-size:clamp(7px,1.5cqw,10px);letter-spacing:.16em}
+td{padding:0 3px;text-align:center;vertical-align:middle;font-weight:700;font-size:clamp(8px,2.05cqw,15px);line-height:1.2;word-break:keep-all;height:7.4cqw}
+td.t{font-family:var(--f-en);font-weight:700;font-variant-numeric:tabular-nums;font-size:clamp(7.5px,1.85cqw,13px);background:#fff;text-align:right;width:11%;border:0;position:relative;padding:0}
+td.t span{position:absolute;right:.55em;top:0;transform:translateY(-52%);line-height:1;white-space:nowrap}
+tr:nth-child(2) td.t span{top:.4em;transform:none}
+td.t + td{border-left:1px solid var(--line)}
+td.t small{display:block;font-weight:500;font-size:.68em;color:var(--muted);margin-top:.15em}
+td.self{background:var(--self);color:var(--self-ink);font-weight:500}
+td.self.lbl{font-weight:700}
+td.study{background:var(--study);color:#fff}
+td.path{background:var(--path);color:#fff}
+td.check{background:var(--ink);color:#fff;font-family:var(--f-en);font-weight:900;letter-spacing:.06em;font-size:.95em}
+td.school{background:repeating-linear-gradient(135deg,#fff 0 6px,var(--soft) 6px 9px)}
+td.night{background:var(--self);color:var(--self-ink);height:7.4cqw;font-family:var(--f-en);font-weight:900;letter-spacing:.08em}
+td.night small{font-family:var(--f-ko);font-weight:500;letter-spacing:0;margin-left:.8em;font-size:.9em}
+td sub{vertical-align:baseline;display:block;font-weight:500;font-size:.8em;opacity:.9}
+
+/* legend */
+.tracks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:3.2%}
+.tr{border-top:4px solid;padding-top:.6em;font-size:clamp(8px,1.95cqw,14px);line-height:1.5;min-width:0;font-weight:500;word-break:keep-all}
+.tr b{display:block;font-size:1.15em;margin-bottom:.15em;font-weight:900}
+.tr.study,.tr.exam{border-color:var(--study)} .tr.path,.tr.free{border-color:var(--path)} .tr.self{border-color:#e5c84a} .tr.camp{border-color:var(--ink)}
+.tr.study b,.tr.exam b{color:var(--study)} .tr.path b,.tr.free b{color:var(--path)}
+
+/* annual */
+.year col.m{width:8%} .year col.b{width:58%} .year col.e{width:34%}
+.year td{height:3.35cqw;text-align:left;padding:0 .7em}
+.year td.m{font-family:var(--f-en);font-weight:900;font-variant-numeric:tabular-nums;font-size:clamp(12px,3.2cqw,24px);text-align:center;padding:0;background:#fff}
+.year td.m small{display:block;font-family:var(--f-ko);font-weight:500;font-size:.4em;color:var(--muted)}
+.year td.blk{color:#fff;line-height:1.25;font-weight:500;font-size:clamp(7.5px,1.85cqw,13.5px);white-space:nowrap}
+.year td.blk b{display:inline-block;font-size:clamp(12px,3.1cqw,23px);font-weight:900;letter-spacing:-.02em;margin-right:.5em;vertical-align:baseline}
+.year td.exam{background:var(--study)} .year td.free{background:var(--path)} .year td.camp{background:var(--camp)}
+.year td.ev{font-size:clamp(7px,1.7cqw,12.5px);padding-right:.3em;font-weight:700;background:#fff;line-height:1.35}
+.year td.ev:empty{background:#fafaf8}
+.chip{display:inline-block;font-size:.86em;font-weight:900;padding:.1em .5em;border:1.5px solid;border-radius:2px;margin:.1em .15em 0 0;white-space:nowrap}
+.chip.a{color:var(--study);border-color:var(--study)} .chip.p{color:var(--path);border-color:var(--path)}
+
+.lanes{margin-top:2.4%;border:2px solid var(--line)}
+.lane{display:grid;grid-template-columns:12% 1fr;border-bottom:1px solid var(--line);font-size:clamp(7.5px,1.85cqw,13.5px);line-height:1.5}
+.lane:last-child{border-bottom:0}
+.lane b{background:var(--ink);color:#fff;padding:.45em .4em;text-align:center;font-weight:900;letter-spacing:-.02em}
+.lane span{padding:.45em .8em;font-weight:500}
+.lane span em{font-style:normal;font-weight:900}
+.lanes-h{font-weight:900;font-size:clamp(9px,2.1cqw,15px);margin:3% 0 .5em}
+
+/* daily */
+.steps{display:flex;flex-direction:column;gap:2.2%;flex:1}
+.step{display:grid;grid-template-columns:66% 1fr;gap:3%;align-items:center;border-bottom:1px solid var(--line);padding-bottom:2.2%}
+.step:last-child{border-bottom:0;padding-bottom:0}
+.photo{aspect-ratio:2.4/1;max-width:100%;min-width:0;display:grid;gap:3px;background:var(--soft);overflow:hidden}
+.photo.split{grid-template-columns:1.7fr 1fr}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.step .n{font-family:var(--f-en);font-weight:900;font-size:clamp(22px,5.6cqw,46px);line-height:1;letter-spacing:-.04em;margin-right:.18em;vertical-align:-.04em}
+.step h3{margin:0 0 .4em;font-size:clamp(12px,3cqw,22px);font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.step h3 small{display:block;font-family:var(--f-en);font-weight:700;font-size:.5em;letter-spacing:.18em;color:var(--muted);margin-top:.35em;text-transform:uppercase}
+.step p{margin:0;font-size:clamp(7.5px,1.8cqw,13px);line-height:1.55;font-weight:500;word-break:keep-all}
+.step p b{font-weight:900}
+.step .s1 .n,.step.s1 .n{color:var(--path)} .step.s2 .n{color:#c9a400} .step.s3 .n{color:var(--study)} .step.s4 .n{color:var(--ink)}
+.goal{display:inline-block;margin-top:.55em;padding:.2em .6em;border:1.5px solid var(--ink);font-size:.95em;font-weight:900}
+
+@media (max-width:520px){.tracks{grid-template-columns:1fr}.step{grid-template-columns:1fr}.title{white-space:normal}.head{grid-template-columns:1fr}.brand{text-align:left}}
+@page{size:A4;margin:0}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;margin:0;width:210mm;height:297mm;overflow:hidden}.sheet:not(:last-of-type){page-break-after:always}}
+</style>
+<script>
+/* signage 모드: ?sheet=weekly|annual|daily 이면 그 장만 꽉 차게 */
+(function(){const q=new URLSearchParams(location.search).get("sheet");if(!q)return;
+const st=document.createElement("style");st.textContent=`body{background:#fff;padding:0!important}
+.sheet{display:none}.sheet#${q}{display:flex;width:100%;max-width:none;min-height:0;margin:0;box-shadow:none;padding:5% 5% 4%}`;
+document.head.appendChild(st);})();
+</script>
+
+
+<section class="sheet" id="weekly">
+  <div class="head"><div><div class="tag"></div><div class="title"></div><div class="hook"></div></div><div class="brand"></div></div>
+  <table id="grid"></table>
+  <div class="tracks" id="tracks"></div>
+</section>
+
+<section class="sheet" id="annual">
+  <div class="head"><div><div class="tag"></div><div class="title"></div><div class="hook"></div></div><div class="brand"></div></div>
+  <table id="year" class="year"></table>
+  <div class="tracks" id="bands"></div>
+  <div class="lanes-h">학년별 레일</div>
+  <div class="lanes" id="lanes"></div>
+</section>
+
+<section class="sheet" id="daily">
+  <div class="head"><div><div class="tag"></div><div class="title"></div><div class="hook"></div></div><div class="brand"></div></div>
+  <div class="steps" id="steps"></div>
+</section>
+
+<!-- 사진: 파일 맨 아래 PHOTOS. 바꾸려면 같은 키에 새 data URI 또는 이미지 파일 경로(로컬 열람 시)를 넣으면 됨 -->
+<script>
+const PHOTOS = {"p1": "", "p2a": "", "p2b": "", "p3a": "", "p3b": "", "p4": ""};
+</script>
+
+<script>
+(function(){
+  /* headers */
+  for(const k of ["weekly","annual","daily"]){
+    const s=document.getElementById(k), t=TEXT[k];
+    s.querySelector(".tag").textContent=t.tag;
+    const words=t.title.trim().split(" "), last=words.pop();
+    s.querySelector(".title").innerHTML=`${words.join(" ")} <em>${last}</em>`;
+    s.querySelector(".hook").textContent=t.hook;
+    s.querySelector(".brand").innerHTML=`<small>${TEXT.brand.ko}</small>${TEXT.brand.en}`;
+  }
+  /* weekly grid */
+  const DAYS=["MON","TUE","WED","THU","FRI","SAT","SUN"];
+  const N=ROWS.length, done=Array.from({length:N},()=>Array(7).fill(false));
+  const vspan=(r,c)=>{let n=1;while(r+n<N && ROWS[r+n][2][c]===ROWS[r][2][c])n++;return n;};
+  let h='<tr><th class="t"></th>'+DAYS.map(d=>`<th>${d}</th>`).join("")+"</tr>";
+  for(let r=0;r<N;r++){
+    const [tm,sub,cells]=ROWS[r];
+    h+=`<tr><td class="t"><span>${tm}${sub?`<small>${sub}</small>`:""}</span></td>`;
+    for(let c=0;c<7;c++){
+      if(done[r][c]) continue;
+      const v=cells[c];
+      if(v==="school"){for(let i=0;i<5;i++)for(let j=0;j<5;j++)done[i][j]=true;
+        h+='<td class="school" colspan="5" rowspan="5"></td>';continue;}
+      const rs=vspan(r,c); let cs=1;
+      while(c+cs<7 && !done[r][c+cs] && cells[c+cs]===v && vspan(r,c+cs)===rs) cs++;
+      for(let i=0;i<rs;i++)for(let j=0;j<cs;j++)done[r+i][c+j]=true;
+      const span=(rs>1?` rowspan="${rs}"`:"")+(cs>1?` colspan="${cs}"`:"");
+      const [cls,label,extra]=L[v];
+      if(v===""){h+=`<td class="self"${span}></td>`;continue;}
+      h+=`<td class="${cls}"${span}>${label}${extra?`<sub>${extra}</sub>`:""}</td>`;
+    }
+    h+="</tr>";
+  }
+  h+=`<tr><td class="t"><span>22:00<small>~24:00</small></span></td><td class="night" colspan="7">${NIGHT[0]}<small>${NIGHT[1]}</small></td></tr>`;
+  document.getElementById("grid").innerHTML=h;
+  document.getElementById("tracks").innerHTML=TRACKS.map(([c,b,t])=>`<div class="tr ${c}"><b>${b}</b>${t}</div>`).join("");
+
+  /* annual */
+  const MONTHS=["1","2","3","4","5","6","7","8","9","10","11","12"];
+  const chip=s=>s.replace(/\{A:([^}]+)\}/g,'<span class="chip a">$1</span>').replace(/\{P:([^}]+)\}/g,'<span class="chip p">$1</span>');
+  let y='<colgroup><col class="m"><col class="b"><col class="e"></colgroup><tr><th class="t">MONTH</th><th>해빗 코칭 모드</th><th>학사 · 입시 이벤트</th></tr>';
+  const start={}; BLOCKS.forEach(b=>start[b[0]]=b);
+  for(let s=0;s<24;s++){
+    y+="<tr>";
+    if(s%2===0) y+=`<td class="m" rowspan="2">${MONTHS[s/2]}</td>`;
+    if(start[s]){const [a,z,band,title,mode]=start[s]; y+=`<td class="blk ${band}" rowspan="${z-a+1}"><b>${title}</b>${mode}</td>`;}
+    y+=`<td class="ev">${chip(EVENTS[s]||"")}</td></tr>`;
+  }
+  document.getElementById("year").innerHTML=y;
+  document.getElementById("bands").innerHTML=BANDS.map(([c,b,t])=>`<div class="tr ${c}"><b>${b}</b>${t}</div>`).join("");
+  document.getElementById("lanes").innerHTML=LANES.map(([g,t])=>`<div class="lane"><b>${g}</b><span>${t}</span></div>`).join("");
+
+  /* daily */
+  const ph=[["p1"],["p2a","p2b"],["p3a","p3b"],["p4"]];
+  document.getElementById("steps").innerHTML=STEPS.map(([en,ko,body,goal],i)=>`
+    <div class="step s${i+1}">
+      <div class="photo${ph[i].length>1?" split":""}">${ph[i].map(k=>`<img src="${PHOTOS[k]||""}" alt="">`).join("")}</div>
+      <div><h3><span class="n">${i+1}</span>${ko}<small>${en}</small></h3><p>${body}<br><span class="goal">${goal}</span></p></div>
+    </div>`).join("");
+})();
+</script>
