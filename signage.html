@@ -8,12 +8,12 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&display=swap">
 <script>
-/* ╔═════════════════════════════════════════════════════════════════╗
+/* ╔═════════════════════════════════════════════════════════════════════╗
    ║  편집 영역                                                         ║
    ║  · videos : repo media/ 에 올린 세로 mp4 목록 (비면 youtube 사용)    ║
    ║  · youtube: 가로 영상 ID — 세로로 중앙 크롭해 자동재생               ║
    ║  · topic  : 키오스크와 같은 ntfy 채널명 (kiosk2.html CFG와 동일)      ║
-   ╚════════════════════════════════════════════════════════════════════╝ */
+   ╚═══════════════════════════════════════════════════════════════════╝ */
 const CFG = {
   videos:  [],                                   // 예: ["media/fireplace.mp4","media/rain.mp4"]
   youtube: "vk5BHoDxXf0",                       // URL에 ?yt=영상ID 붙이면 배포 없이 임시 교체
@@ -86,7 +86,8 @@ tick();setInterval(tick,10000);
   if(CFG.videos.length){let i=0;const v=document.createElement("video");v.muted=true;v.autoplay=true;v.playsInline=true;v.loop=CFG.videos.length===1;
     v.src=CFG.videos[0];v.onended=()=>{i=(i+1)%CFG.videos.length;v.src=CFG.videos[i];v.play();};bg.appendChild(v);v.play().catch(()=>{});}
   else if(CFG.youtube){const f=document.createElement("iframe");f.allow="autoplay";
-    f.src=`https://www.youtube.com/embed/${CFG.youtube}?autoplay=1&mute=1&loop=1&playlist=${CFG.youtube}&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1`;bg.appendChild(f);}
+    const lp=q.get("loop")?`&loop=1&playlist=${CFG.youtube}`:"";/* 라이브는 loop 금지(붙이면 DVR 시작점=과거부터 재생). 일반 영상만 ?loop=1 */
+    f.src=`https://www.youtube.com/embed/${CFG.youtube}?autoplay=1&mute=1${lp}&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1`;bg.appendChild(f);}
 })();
 
 /* ---- 하원 echo (ntfy) ---- */
