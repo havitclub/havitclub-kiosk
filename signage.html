@@ -8,15 +8,15 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&display=swap">
 <script>
-/* ╔════════════════════════════════════════════════════════════════════╗
+/* ╔═════════════════════════════════════════════════════════════════╗
    ║  편집 영역                                                         ║
    ║  · videos : repo media/ 에 올린 세로 mp4 목록 (비면 youtube 사용)    ║
    ║  · youtube: 가로 영상 ID — 세로로 중앙 크롭해 자동재생               ║
    ║  · topic  : 키오스크와 같은 ntfy 채널명 (kiosk2.html CFG와 동일)      ║
-   ╚═════════════════════════════════════════════════════════════════╝ */
+   ╚════════════════════════════════════════════════════════════════════╝ */
 const CFG = {
   videos:  [],                                   // 예: ["media/fireplace.mp4","media/rain.mp4"]
-  youtube: "n5aexkh5DWA",                       // URL에 ?yt=영상ID 붙이면 배포 없이 임시 교체
+  youtube: "vk5BHoDxXf0",                       // URL에 ?yt=영상ID 붙이면 배포 없이 임시 교체
   topic:   "havit-signage-q7m3xk9p",
   echoSec: 12,                                   // 하원 에코 노출 초
   promoMin: 10,                                  // P키 홍보 모드 유지 분
@@ -68,6 +68,7 @@ body{font-family:var(--ko);color:#fff;word-break:keep-all}
   <div id="mark"><small id="bko"></small><span id="ben"></span></div>
   <div id="echo"><div class="card" id="card"></div></div>
   <div id="promo"></div>
+  <canvas id="fx" width="1080" height="1920" style="position:absolute;inset:0;pointer-events:none"></canvas>
 </div>
 <script>
 const $=s=>document.querySelector(s);
@@ -94,14 +95,19 @@ let echoT=null;
 function showEcho(e){const c=$("#card");c.className="card "+(e.cls||"");
   c.innerHTML=`<div class="who">${esc(e.i)} · ${esc(e.t||"")} 하원</div><div class="big">${e.big||""}</div>
     <div class="h2">${esc(e.h2||"")}</div>${e.line?`<div class="line">${e.line}</div>`:""}
-    ${(e.stats||[]).length?`<div class="stats">${e.stats.map(s=>`<div class="stat"><div class="v">${s.v}</div><div class="l">${esc(s.l)}</div></div>`).join("")}</div>`:""}
-    ${e.thanks?`<div class="thanks">${esc(e.thanks)}</div>`:""}`;
-  $("#echo").classList.add("on");clearTimeout(echoT);echoT=setTimeout(()=>$("#echo").classList.remove("on"),(e.sec||CFG.echoSec)*1000);}
+    ${(e.stats||[]).length?`<div class="stats">${e.stats.map(s=>`<div class="stat"><div class="v">${s.v}</div><div class="l">${esc(s.l)}</div></div>`).join("")}</div>`:""}`;
+  $("#echo").classList.add("on");if(e.cls==="gold")confetti();clearTimeout(echoT);echoT=setTimeout(()=>$("#echo").classList.remove("on"),(e.sec||CFG.echoSec)*1000);}
 function listen(){const es=new EventSource(`https://ntfy.sh/${CFG.topic}/sse`);
   es.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.event!=="message")return;const e=JSON.parse(m.message);if(e&&e.kind==="depart")showEcho(e);}catch(_){}};
   es.onerror=()=>{es.close();setTimeout(listen,5000);};}
 listen();
 if(q.get("demo"))setTimeout(()=>showEcho({i:"ㅂㅅㅇ",t:"21:12",cls:"gold",big:'4<small>시간 12분</small>',h2:"개인 최고 갱신. 어제의 너 패배",stats:[{v:"38h 20m",l:"이달 누적"},{v:"4h 12m",l:"개인 최고"},{v:"+31<span style='font-size:.5em'>분</span>",l:"최고 대비"}],thanks:"와줘서 고맙다. 진심 — 코치 일동"}),1500);
+
+/* ---- confetti (gold: 개인 최고·마일스톤) ---- */
+function confetti(){const cv=$("#fx"),cx=cv.getContext("2d"),C=["#e4ff3a","#ffd54a","#f0671c","#ffffff","#7dd3fc"],P=[];
+  for(let i=0;i<160;i++)P.push({x:Math.random()*1080,y:-20-Math.random()*600,vx:(Math.random()-.5)*2.4,vy:3+Math.random()*4,r:8+Math.random()*10,a:Math.random()*6.28,va:(Math.random()-.5)*.25,c:C[i%C.length]});
+  const t0=Date.now();(function f(){cx.clearRect(0,0,1080,1920);let alive=0;P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.vy+=.06;if(p.y<1950){alive++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore();}});
+    if(alive&&Date.now()-t0<9000)requestAnimationFrame(f);else cx.clearRect(0,0,1080,1920);})();}
 
 /* ---- promo (P키 / ?mode=promo) ---- */
 let promoT=null,promoRot=null;
