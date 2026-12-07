@@ -8,15 +8,15 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&display=swap">
 <script>
-/* ╔══════════════════════════════════════════════════════════════════╗
+/* ╔════════════════════════════════════════════════════════════════════╗
    ║  편집 영역                                                         ║
    ║  · videos : repo media/ 에 올린 세로 mp4 목록 (비면 youtube 사용)    ║
    ║  · youtube: 가로 영상 ID — 세로로 중앙 크롭해 자동재생               ║
    ║  · topic  : 키오스크와 같은 ntfy 채널명 (kiosk2.html CFG와 동일)      ║
-   ╚═══════════════════════════════════════════════════════════════════╝ */
+   ╚═════════════════════════════════════════════════════════════════╝ */
 const CFG = {
   videos:  [],                                   // 예: ["media/fireplace.mp4","media/rain.mp4"]
-  youtube: "T1dNLVsX6A4",
+  youtube: "n5aexkh5DWA",                       // URL에 ?yt=영상ID 붙이면 배포 없이 임시 교체
   topic:   "havit-signage-q7m3xk9p",
   echoSec: 12,                                   // 하원 에코 노출 초
   promoMin: 10,                                  // P키 홍보 모드 유지 분
@@ -72,6 +72,7 @@ body{font-family:var(--ko);color:#fff;word-break:keep-all}
 <script>
 const $=s=>document.querySelector(s);
 const q=new URLSearchParams(location.search);
+if(q.get("yt"))CFG.youtube=q.get("yt");
 $("#bko").textContent=CFG.brand.ko;$("#ben").textContent=CFG.brand.en;
 function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920),st=$("#stage").style;st.transform=`scale(${s})`;st.marginLeft=`${-540*s}px`;st.marginTop=`${-960*s}px`;}
 addEventListener("resize",fit);fit();
