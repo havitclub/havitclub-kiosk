@@ -295,7 +295,7 @@ function getPromise(name){
   return staticData().then(function(d){if(d&&d.messages)MSGS=d.messages;var p=d&&d.promise;return (p&&p[name])?p[name]:null;}).catch(function(){return null;});}
 function promiseDays(pr){var U=[];if(!pr)return U;DAYKEY.forEach(function(k,i){if(pr[k])U.push(i);});return U;}
 function addMin(hm,plus){var m=toMin(hm);if(m==null)return '';m=(m+plus)%1440;return p2(Math.floor(m/60))+':'+p2(m%60);}
-function thanksLine(){var el=document.getElementById('cthanks');if(!el){el=document.createElement('div');el.id='cthanks';el.style.cssText='margin-top:.9em;font-size:.95em;color:#94a3b8;font-weight:700';document.getElementById('cticks').parentNode.appendChild(el);}el.textContent=msg('thanks',{n:ctx.first||'너'});}
+function thanksLine(){return; /* FIX7 2026-12-07: 자동 감사 문구 제거 */ var el=document.getElementById('cthanks');if(!el){el=document.createElement('div');el.id='cthanks';el.style.cssText='margin-top:.9em;font-size:.95em;color:#94a3b8;font-weight:700';document.getElementById('cticks').parentNode.appendChild(el);}el.textContent=msg('thanks',{n:ctx.first||'너'});}
 function celebrate(k,ms){hearts(k>=5?40:14);if(!ms)return;if(k>=10){fireworks(5);hearts(60);}else if(k>=5){fireworks(3);}else{confetti(1);}}
 function mirrorArrive(pr,recs){var el=document.getElementById('cmirror');el.className='mirror';el.innerHTML='';
   if(!pr)return; var n=ctx.first||'너',today=new Date(),k=DAYKEY[today.getDay()],p=pr[k];
