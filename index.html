@@ -527,7 +527,13 @@ function cheerDepart(early){show('s-cheer');setCheer('blue','',ctx.name+' · '+c
   });}
 
 /* ================= CHEER helpers ================= */
-function setCheer(cls,big,name,h2,line,stats){var s=document.getElementById('s-cheer');s.className='screen on '+cls;
+/* 사이니지 에코 (2026-12-07): 하원 치어업을 ntfy 채널로 쪽지 → 세로 모니터가 12초 표시. 초성·분만 전송 */
+var SIGNAGE_TOPIC='havit-signage-q7m3xk9p';
+function chosung(s){var C='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',o='';for(var i=0;i<String(s||'').length;i++){var c=s.charCodeAt(i);if(c>=0xAC00&&c<=0xD7A3)o+=C[Math.floor((c-0xAC00)/588)];}return o;}
+function signageEcho(cls,big,name,h2,line,stats){try{if(!/ 하원$/.test(name)||!big)return;var ini=chosung(ctx.name),tm=(name.match(/(\d{1,2}:\d{2})/)||[])[1]||'';
+  var anon=function(t){t=String(t||'');if(ctx.name)t=t.split(ctx.name).join(ini);if(ctx.first)t=t.split(ctx.first).join(ini);return t;};
+  fetch('https://ntfy.sh/'+SIGNAGE_TOPIC,{method:'POST',body:JSON.stringify({kind:'depart',i:ini,t:tm,cls:cls,big:big,h2:anon(h2),line:anon(line),stats:stats,thanks:anon(msg('thanks',{n:ini}))})}).catch(function(){});}catch(e){}}
+function setCheer(cls,big,name,h2,line,stats){signageEcho(cls,big,name,h2,line,stats);var s=document.getElementById('s-cheer');s.className='screen on '+cls;
   document.getElementById('cbig').innerHTML=big;document.getElementById('cname').innerHTML=name.replace(ctx.name,'<b>'+ctx.name+'</b>');
   document.getElementById('ch2').innerHTML=h2;document.getElementById('cline').innerHTML=line;
   document.getElementById('cstats').innerHTML=stats.map(function(x){return '<div class="stat"><div class="v">'+x.v+'</div><div class="l">'+x.l+'</div></div>';}).join('');
