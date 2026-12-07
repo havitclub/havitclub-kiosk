@@ -284,6 +284,12 @@ var MSG_DEF={
   back_ok:['{m}분 만에 복귀. 깔끔'],
   back_over:['{m}분 — 60분 넘었네. 다음엔 안에서 끝내자'],
   back_unknown:['복귀. 다시 앉자'],
+  depart_normal:['{n}, 오늘 순공 {t}. 폰은 몇 번 봤어?'],
+  depart_near:['최고 기록에서 {d}분 모자람. 다음엔 넘지?'],
+  depart_best:['개인 최고 갱신. 어제의 너 패배'],
+  depart_short:['짧아도 왔음. 0분보다 무한히 큼'],
+  depart_noarr:['{n}, 등원 기록이 없어서 순공은 못 셈. 그래도 왔다 감'],
+  depart_milestone:['이번 달 순공 {h}시간. 누가 시켰어? 네가 했어'],
   thanks:['와줘서 고맙다. 진심 — 코치 일동','네가 문 여는 소리가 우리 하루 중 제일 좋은 소리','오늘 온 것 자체가 코치들 기분을 올림. 책임져','{n} 왔다고 지금 코치들끼리 눈빛 교환함 👀']
 };
 var MSGS=null;
@@ -496,8 +502,8 @@ function cheerArrive(){show('s-cheer');setCheer('white','',ctx.name+' · '+ctx.t
 
 /* ================= CHEER: DEPART ================= */
 function cheerDepart(early){show('s-cheer');setCheer('blue','',ctx.name+' · '+ctx.time+' 하원','','',[]);
-  (early||loadRecords(ctx.name)).then(function(recs){var n=ctx.first||'너',ts=todayStr();
-    if(!recs.ok){setCheer('white','<span style="font-size:.5em">잘 가</span>',ctx.name+' · '+ctx.time+' 하원',fill(COPY.depart.noarr,{n:n}),'',[]);return end(3000);}
+  Promise.all([(early||loadRecords(ctx.name)),getPromise(ctx.name)]).then(function(res){var recs=res[0],n=ctx.first||'너',ts=todayStr();
+    if(!recs.ok){setCheer('white','<span style="font-size:.5em">잘 가</span>',ctx.name+' · '+ctx.time+' 하원',msg('depart_noarr',{n:n}),'',[]);return end(3000);}
     var todayRec=null,prevTotal=0,best=0;
     recs.cur.forEach(function(r){if(!attended(r))return;if(r.date===ts){todayRec=r;return;}var m=studyMin(r);prevTotal+=m;if(m>best)best=m;});
     // 오늘 순공 = 지금 − 등원 − 외출 (클라이언트 계산)
@@ -507,21 +513,21 @@ function cheerDepart(early){show('s-cheer');setCheer('blue','',ctx.name+' · '+c
     var out=todayRec?outMin(todayRec):0;
     if(!out){var lr=todayRecs(ctx.code),o=null;lr.forEach(function(x){if(x.mode==='외출')o=toMin(x.time);if(x.mode==='복귀'&&o!=null){out+=Math.max(0,toMin(x.time)-o);o=null;}});}
     var today=(arr!=null)?Math.max(0,nowM-arr-out):0;
-    if(arr==null){setCheer('white','<span style="font-size:.5em">잘 가</span>',ctx.name+' · '+ctx.time+' 하원',fill(COPY.depart.noarr,{n:n}),'',[]);return end(3000);}
+    if(arr==null){setCheer('white','<span style="font-size:.5em">잘 가</span>',ctx.name+' · '+ctx.time+' 하원',msg('depart_noarr',{n:n}),'',[]);return end(3000);}
     var newTotal=prevTotal+today;
     var ms=MS_HOURS.filter(function(h){return prevTotal<h*60&&newTotal>=h*60;})[0];
     var stats=[{v:fmtHM(newTotal),l:'이달 누적'},{v:fmtHM(Math.max(best,today)),l:'개인 최고'}];
     var line, cls='blue';
     if(ms){cls='gold';var nx=MS_HOURS.filter(function(h){return h>ms;})[0];
-      setCheer(cls,ms+'<small>시간 돌파</small>',ctx.name+' · '+ctx.time+' 하원',fill(COPY.milestone,{h:ms}),'오늘 <b>'+fmt(today)+'</b>'+(nx?' · 다음 <b>'+nx+'시간</b>까지 '+fmt(nx*60-newTotal):''),stats);
+      setCheer(cls,ms+'<small>시간 돌파</small>',ctx.name+' · '+ctx.time+' 하원',msg('depart_milestone',{n:n,h:ms}),'오늘 <b>'+fmt(today)+'</b>'+(nx?' · 다음 <b>'+nx+'시간</b>까지 '+fmt(nx*60-newTotal):''),stats);
       countUp('cbig',ms,'<small>시간 돌파</small>');confetti(2);return end(11000);}
-    if(today<30)line=COPY.depart.short;
-    else if(best>0&&today>best){line=COPY.depart.best;cls='gold';confetti(1);}
-    else if(best>0&&best-today<=45)line=COPY.depart.near.replace('{d}',best-today);
-    else line=COPY.depart.normal;
+    if(today<30)line='depart_short';
+    else if(best>0&&today>best){line='depart_best';cls='gold';confetti(1);}
+    else if(best>0&&best-today<=45)line='depart_near';
+    else line='depart_normal';
     var h=Math.floor(today/60),mm=today%60,bigHtml=h>0?h+'<small>시간 '+mm+'분</small>':mm+'<small>분</small>';
     if(best>0)stats.push({v:(today-best>=0?'+':'-')+Math.abs(today-best)+'<span style="font-size:.5em">분</span>',l:'최고 대비'});
-    setCheer(cls,bigHtml,ctx.name+' · '+ctx.time+' 하원',fill(line,{n:n,t:fmt(today)}),'',stats);
+    setCheer(cls,bigHtml,ctx.name+' · '+ctx.time+' 하원',msg(line,{n:n,t:fmt(today),d:Math.max(0,best-today)}),'',stats);
     if(h>0)countUp('cbig',h,'<small>시간 '+mm+'분</small>');else countUp('cbig',mm,'<small>분</small>');
     end(10000);
   });}
