@@ -38,6 +38,6 @@ fetch("cards.txt?t="+Date.now()).then(r=>r.text()).then(t=>{
   c_top.innerHTML=fmt(c.top||"");c_eye.innerHTML=fmt(c.eye||"");c_h1.innerHTML=fmt(c.h1||"");c_hook.innerHTML=fmt(c.hook||"");
   if(c.who)c_who.innerHTML='<div class="k">이런 너</div><div class="v">'+fmt(c.who)+'</div>';
   if(c.get)c_get.innerHTML='<div class="k">손에 남는 것</div><div class="v">'+fmt(c.get)+'</div>';
-  c_cta.innerHTML=fmt(c.cta||g.cta||"할래? 코치님께 말해! / 그게 신청~");
+  c_cta.innerHTML=fmt(c.cta||g.cta||"할래? 코치님께 말해! 그게 신청~");
 });
 </script></body></html>
