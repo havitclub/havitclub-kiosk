@@ -70,6 +70,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun 
 .tip{background:#1c1f1c;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;margin-bottom:12px;display:none;gap:10px;align-items:flex-start}
 .tip.on{display:flex}.tip b{font-weight:700}
 .tip button{flex:none;border:none;background:none;color:#9aa09a;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+.old{margin-top:10px;padding:9px 12px;border-radius:10px;background:#fff8e1;color:#8a6d00;font-size:13px;word-break:keep-all}
 .foot{text-align:center;font-size:12px;color:#b3b9b3;margin-top:4px}
 .msg{text-align:center;color:#8a908a;padding:80px 20px;font-size:14px}
 </style>
@@ -108,7 +109,9 @@ function viewTasks(w){
   var h='<div class="card"><div class="sec">이번 주 숙제</div>';
   if(!w||!w.tasks||!w.tasks.length){return h+'<div class="empty">아직 이번 주 숙제가 없어.<br>주간점검 때 같이 정하자.</div></div>';}
   var total=0,done=0;w.tasks.forEach(function(t){if(t.k==='todo'){total++;if(t.done)done++;}});
+  var age=Math.round((Date.parse(todayStr)-Date.parse(w.date))/86400000);
   h+='<div class="sub">'+md(w.date)+' 주간점검에서 같이 정한 것'+(total?' · '+total+'개':'')+'</div>';
+  if(age>9)h+='<div class="old">'+md(w.date)+' 이후로 새 숙제가 안 올라왔어. 다음 주간점검 때 새로 정하자.</div>';
   w.tasks.forEach(function(t){
     if(t.k==='h')h+='<div class="subj">'+esc(t.t)+'</div>';
     else if(t.k==='todo')h+='<div class="task'+(t.done?' done':'')+'"><div class="box">'+(t.done?'✓':'')+'</div><div class="tx">'+esc(t.t)+'</div></div>';
