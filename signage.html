@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&display=swap">
 <script>
-/* ╔═══════════════════════════════════════════════════════════════════╗
+/* ╔═══════════════════════════════════════════════════════════════╗
    ║  편집 영역                                                         ║
    ║  · videos : repo media/ 에 올린 세로 mp4 목록 (비면 youtube 사용)    ║
    ║  · youtube: 가로 영상 ID — 세로로 중앙 크롭해 자동재생               ║
@@ -98,7 +98,7 @@ tick();setInterval(tick,10000);
     f.src=`https://www.youtube.com/embed/${CFG.youtube}?autoplay=1&mute=1${lp}&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1`;bg.appendChild(f);}
 })();
 
-/* ---- 공지 카드 로텬이션 ---- */
+/* ---- 공지 카드 로테이션 ---- */
 const CARDS=(CFG.cards&&CFG.cards.items)||[];let cardEls=[],cardI=0,cardT=null;
 function cardName(src){return src.split("/").pop().replace(/\.[a-z]+$/i,"");}
 (function(){const box=$("#cards");CARDS.forEach(src=>{const w=document.createElement("div");w.className="c";
