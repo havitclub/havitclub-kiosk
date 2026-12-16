@@ -16,7 +16,7 @@ html,body{height:100%;color-scheme:only light}
 body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;overflow:hidden;position:relative;font-size:clamp(14px,2.6vmin,26px)}
 body::before{content:'';position:fixed;top:-20%;left:50%;transform:translateX(-50%);width:80vw;height:50vh;background:radial-gradient(ellipse,rgba(59,130,246,.18) 0%,transparent 70%);pointer-events:none}
 button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer;touch-action:manipulation}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;display:none;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .screen.on{display:flex}
 /* ---- main ---- */
 #s-main{justify-content:center}
@@ -86,9 +86,9 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 .ticks div{width:2.3em;height:2.3em;border-radius:.55em;background:var(--surface2);border:2px solid #334155;display:flex;align-items:center;justify-content:center;font-weight:900;color:#475569}
 .ticks .on{background:var(--green);border-color:var(--green);color:#052e16}
 .ticks .today{outline:.22em solid rgba(52,211,153,.4);outline-offset:.12em}
-#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+#confetti{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;pointer-events:none;z-index:50}
 /* ---- overlay (loading/warn/error) ---- */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .2s}
 .overlay.show{opacity:1;pointer-events:all}
 .card{background:var(--surface);border-radius:1.4em;padding:2em;text-align:center;max-width:22em;width:90%;border:2px solid transparent;transform:scale(.92);transition:transform .25s}
 .overlay.show .card{transform:scale(1)}
@@ -111,7 +111,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 .demo-badge{position:fixed;top:.6em;left:.6em;font-size:.6em;background:var(--warn);color:#111;padding:.2em .6em;border-radius:.4em;font-weight:900;z-index:20;display:none}
 
 /* ---- idle leaderboard (cream + neon) ---- */
-#idle{position:fixed;inset:0;z-index:80;color-scheme:only light;-webkit-forced-color-adjust:none;forced-color-adjust:none;background:#f4efe6 !important;color:#141414;display:none;flex-direction:column;padding:1.8em 1.4em 1.4em;font-size:1.22em;font-family:'Noto Sans KR',sans-serif;overflow:hidden}
+#idle{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:80;color-scheme:only light;-webkit-forced-color-adjust:none;forced-color-adjust:none;background:#f4efe6 !important;color:#141414;display:none;flex-direction:column;padding:1.8em 1.4em 1.4em;font-size:1.22em;font-family:'Noto Sans KR',sans-serif;overflow:hidden}
 #idle.on{display:flex}
 #idle .hd{display:flex;justify-content:space-between;align-items:center}
 #idle .brand{font-family:'Bebas Neue';font-size:1.7em;letter-spacing:.2em;color:#141414}#idle .brand b{color:#ff4d1f}
