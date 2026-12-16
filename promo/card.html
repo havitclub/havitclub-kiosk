@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#111;color:#fff;font-family:"Pretendard",system-ui,sans-serif;word-break:keep-all}
+.wrap{position:absolute;inset:0;padding:92px 84px 88px;display:flex;flex-direction:column}
+.top{font-size:30px;font-weight:700;letter-spacing:.02em;opacity:.55}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center}
+.eye{font-size:34px;font-weight:800;letter-spacing:.12em;color:#ff4a3a;margin-bottom:18px}
+h1{font-size:150px;line-height:1.02;letter-spacing:-.05em;font-weight:900}
+em{font-style:normal;color:#ff4a3a}
+.hook{margin-top:52px;font-size:54px;line-height:1.3;font-weight:800;letter-spacing:-.03em}
+.blk{margin-top:56px;padding-top:34px;border-top:2px solid rgba(255,255,255,.18)}
+.blk .k{font-size:26px;font-weight:800;letter-spacing:.14em;color:#ff4a3a;margin-bottom:14px}
+.blk .v{font-size:38px;line-height:1.4;font-weight:600;opacity:.88}
+.blk.get .v{font-weight:800;opacity:1}
+.blk:empty{display:none}
+.foot{display:flex;justify-content:space-between;align-items:flex-end}
+.foot .cta{font-size:38px;font-weight:900;letter-spacing:-.02em}
+.foot .brand{text-align:right;font-size:34px;font-weight:900;letter-spacing:.06em}
+.foot .brand small{display:block;font-size:20px;font-weight:600;letter-spacing:.1em;opacity:.6;margin-bottom:6px}
+</style></head><body><div class="wrap">
+<div class="top" id="c_top"></div>
+<div class="mid"><div class="eye" id="c_eye"></div><h1 id="c_h1"></h1><div class="hook" id="c_hook"></div>
+<div class="blk" id="c_who"></div><div class="blk get" id="c_get"></div></div>
+<div class="foot"><div class="cta" id="c_cta"></div><div class="brand"><small>습관이 입시를 이긴다</small>HAVIT CLUB</div></div>
+</div>
+<script>
+// promo/cards.txt 에서 ?id= 카드 하나를 읽어 그린다. 텍스트 규칙: ' / ' 줄바꿈, *빨강*
+const id=new URLSearchParams(location.search).get("id");
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const fmt=s=>esc(s).replace(/\*(.+?)\*/g,"<em>$1</em>").split(" / ").join("<br>");
+fetch("cards.txt?t="+Date.now()).then(r=>r.text()).then(t=>{
+  const cards={};let cur=null,g={};
+  t.split(/\r?\n/).forEach(l=>{if(l.startsWith("//"))return;const m=l.match(/^#\s*(\S+)/);if(m){cur=cards[m[1]]={};return;}
+    const kv=l.match(/^(\w+):\s*(.*)$/);if(!kv)return;(cur||g)[kv[1]]=kv[2];});
+  const c=cards[id];if(!c)return;
+  c_top.innerHTML=fmt(c.top||"");c_eye.innerHTML=fmt(c.eye||"");c_h1.innerHTML=fmt(c.h1||"");c_hook.innerHTML=fmt(c.hook||"");
+  if(c.who)c_who.innerHTML='<div class="k">이런 너</div><div class="v">'+fmt(c.who)+'</div>';
+  if(c.get)c_get.innerHTML='<div class="k">손에 남는 것</div><div class="v">'+fmt(c.get)+'</div>';
+  c_cta.innerHTML=fmt(c.cta||g.cta||"할래? 담임코치한테 말해. / 그게 신청.");
+});
+</script></body></html>
