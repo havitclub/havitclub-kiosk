@@ -130,10 +130,10 @@ function showEcho(e){hideCard();const c=$("#card");c.className="card "+(e.cls||"
     <div class="h2">${esc(e.h2||"")}</div>${e.line?`<div class="line">${e.line}</div>`:""}
     ${(e.stats||[]).length?`<div class="stats">${e.stats.map(s=>`<div class="stat"><div class="v">${s.v}</div><div class="l">${esc(s.l)}</div></div>`).join("")}</div>`:""}`;
   $("#echo").classList.add("on");if(e.cls==="gold")confetti();clearTimeout(echoT);echoT=setTimeout(()=>$("#echo").classList.remove("on"),(e.sec||CFG.echoSec)*1000);}
-function listen(){const es=new EventSource(`https://ntfy.sh/${CFG.topic}/sse`);
+function listen(){if(window._es){try{window._es.close();}catch(_){}}const es=window._es=new EventSource(`https://ntfy.sh/${CFG.topic}/sse`);
   es.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.event!=="message")return;const e=JSON.parse(m.message);if(e&&e.kind==="depart")showEcho(e);}catch(_){}};
-  es.onerror=()=>{es.close();setTimeout(listen,5000);};}
-listen();
+  es.onerror=()=>{if(window._es!==es)return;es.close();setTimeout(listen,5000);};}
+listen();setInterval(listen,15*60000);addEventListener("online",()=>setTimeout(listen,2000));/* SSE 좀비 연결 대비: 15분마다 강제 재연결 */
 if(q.get("demo"))setTimeout(()=>showEcho({i:"ㅂㅅㅇ",t:"21:12",cls:"gold",big:'4<small>시간 12분</small>',h2:"개인 최고 갱신. 어제의 너 패배",stats:[{v:"38h 20m",l:"이달 누적"},{v:"4h 12m",l:"개인 최고"},{v:"+31<span style='font-size:.5em'>분</span>",l:"최고 대비"}],thanks:"와줘서 고맙다. 진심 — 코치 일동"}),1500);
 
 /* ---- confetti (gold: 개인 최고·마일스톤) ---- */
