@@ -108,8 +108,11 @@ function hideCard(){clearTimeout(cardT);cardEls.forEach(w=>w.classList.remove("o
 function showCard(i,sec){hideCard();cardEls[i].classList.add("on");if(sec)cardT=setTimeout(hideCard,sec*1000);}
 function startCards(){const pin=q.get("card");
   if(pin){const i=CARDS.findIndex(s=>cardName(s)===pin);if(i>=0)showCard(i,0);return;}
-  const tick=()=>{if($("#echo").classList.contains("on")||$("#promo").classList.contains("on"))return;showCard(cardI%CARDS.length,CFG.cards.sec);cardI++;};
-  setTimeout(()=>{tick();setInterval(tick,CFG.cards.every*60000);},30000);/* 켜고 30초 뒤 첫 카드, 그 후 every분마다 */}
+  const busy=()=>$("#echo").classList.contains("on")||$("#promo").classList.contains("on");
+  const burst=()=>{let i=0;const next=()=>{if(busy()){hideCard();i=0;setTimeout(burst,60000);return;}
+      if(i>=CARDS.length){setTimeout(burst,CFG.cards.every*60000);return;}
+      showCard(i,CFG.cards.sec);i++;setTimeout(next,CFG.cards.sec*1000);};next();};
+  setTimeout(burst,30000);/* 켜고 30초 뒤 1→N 연속(각 sec초) → 영상 every분 → 반복. 에코/프로모 중이면 중단 후 1분 뒤 처음부터 */}
 /* promo/cards.txt 가 있으면 그 파일의 '# 이름' 순서·every·sec 가 CFG.cards 를 덮어쓴다 (Jake가 깃허브 웹에서 직접 편집) */
 fetch("promo/cards.txt?t="+Date.now()).then(r=>r.ok?r.text():"").then(t=>{
   if(t){const ids=[];t.split(/\r?\n/).forEach(l=>{const m=l.match(/^#\s*(\S+)/);if(m)ids.push(m[1]);const kv=l.match(/^(every|sec):\s*(\d+)/);if(kv)CFG.cards[kv[1]]=+kv[2];});
