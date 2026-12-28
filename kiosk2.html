@@ -538,7 +538,7 @@ var SIGNAGE_TOPIC='havit-signage-q7m3xk9p';
 function chosung(s){var C='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',o='';for(var i=0;i<String(s||'').length;i++){var c=s.charCodeAt(i);if(c>=0xAC00&&c<=0xD7A3)o+=C[Math.floor((c-0xAC00)/588)];}return o;}
 function signageEcho(cls,big,name,h2,line,stats){try{if(!/ 하원$/.test(name)||!big)return;var ini=chosung(ctx.name),tm=(name.match(/(\d{1,2}:\d{2})/)||[])[1]||'';
   var anon=function(t){t=String(t||'');if(ctx.name)t=t.split(ctx.name).join(ini);if(ctx.first)t=t.split(ctx.first).join(ini);return t;};
-  fetch('https://ntfy.sh/'+SIGNAGE_TOPIC,{method:'POST',body:JSON.stringify({kind:'depart',i:ini,t:tm,cls:cls,big:big,h2:anon(h2),line:anon(line),stats:stats,thanks:anon(msg('thanks',{n:ini}))})}).catch(function(){});}catch(e){}}
+  fetch('https://havit.app.n8n.cloud/webhook/signage-echo',{method:'POST',body:JSON.stringify({kind:'depart',i:ini,t:tm,cls:cls,big:big,h2:anon(h2),line:anon(line),stats:stats,thanks:anon(msg('thanks',{n:ini}))})}).catch(function(){});}catch(e){}}
 function setCheer(cls,big,name,h2,line,stats){signageEcho(cls,big,name,h2,line,stats);var s=document.getElementById('s-cheer');s.className='screen on '+cls;
   document.getElementById('cbig').innerHTML=big;document.getElementById('cname').innerHTML=name.replace(ctx.name,'<b>'+ctx.name+'</b>');
   document.getElementById('ch2').innerHTML=h2;document.getElementById('cline').innerHTML=line;
@@ -651,12 +651,15 @@ idleArm();
 <script>
 /* 배경음악: iPad 자동 켜짐(?bgm=0 끔, ?bgm=1 강제 켬). iOS는 첫 터치 후 재생 시작. 곡 끝나면 다음 곡, 끊기거나 멈춰 있으면 10초마다 자동 재시도(20초 이상 멈추면 다음 곡) */
 (function(){var q=/[?&]bgm=(\d)/.exec(location.search);var on=q?q[1]==='1':/iPad/.test(navigator.userAgent);if(!on)return;
-var L=['alex-morgan-lofi-chill-vlog-beats-573883.mp3','audiodollar-ambient-corporate-651135.mp3','glebator-christmas-inspiration-short-version-651027.mp3','gr0za-christmas-christmas-music-639246.mp3','sub_clair-lofi-beats-instrumental-648333.mp3','velariomusic-lofi-relaxing-598427.mp3','zephiramusic-abstract-lofi-602638.mp3','zephiramusic-lofi-focus-606303.mp3','zephiramusic-tokyo-lofi-604786.mp3'],i=Math.floor(Math.random()*L.length),a=new Audio();a.preload='auto';
+var L=['alex-morgan-lofi-chill-vlog-beats-573883.mp3','audiodollar-ambient-corporate-651135.mp3','glebator-christmas-inspiration-short-version-651027.mp3','gr0za-christmas-christmas-music-639246.mp3','sub_clair-lofi-beats-instrumental-648333.mp3','velariomusic-lofi-relaxing-598427.mp3','zephiramusic-abstract-lofi-602638.mp3','zephiramusic-lofi-focus-606303.mp3','zephiramusic-tokyo-lofi-604786.mp3','hitslab-bossa-nova-jazz-637865.mp3','viacheslavstarostin-background-music-642002.mp3','hitslab-background-music-634364.mp3'],i=Math.floor(Math.random()*L.length),a=new Audio();a.preload='auto';
 function src(){a.src='bgm/'+encodeURIComponent(L[i]);}
 function play(){var p=a.play();if(p&&p.catch)p.catch(function(){});}
 function next(){i=(i+1)%L.length;src();play();}
 a.addEventListener('ended',next);a.addEventListener('error',function(){setTimeout(next,3000);});
-src();var last=-1,stuck=0;function kick(){if(a.paused){play();return;}if(stuck>=2){stuck=0;next();}}setInterval(function(){if(!a.paused&&a.currentTime===last)stuck++;else stuck=0;last=a.currentTime;kick();},10000);['touchend','click'].forEach(function(t){document.addEventListener(t,kick,true);});})();
+src();var last=-1,stuck=0;function kick(){if(a.paused){play();return;}if(stuck>=2){stuck=0;next();}}setInterval(function(){if(!a.paused&&a.currentTime===last)stuck++;else stuck=0;last=a.currentTime;kick();},10000);['touchend','click'].forEach(function(t){document.addEventListener(t,kick,true);});
+/* 다음곡 버튼: 화면 어디든 탭은 체크인 조작과 겹쳐서 못 씀 → 좌하단 작은 ♪ 버튼 */
+var nb=document.createElement('button');nb.textContent='♪ 다음곡';nb.style.cssText='position:fixed;left:12px;bottom:12px;z-index:200;opacity:.4;font:700 14px system-ui;padding:8px 12px;border:1px solid #999;border-radius:10px;background:#fff;color:#333';
+nb.addEventListener('click',function(e){e.stopPropagation();next();},true);document.body.appendChild(nb);})();
 </script>
 </body>
 </html>
